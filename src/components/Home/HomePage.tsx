@@ -1,27 +1,27 @@
 import React from 'react';
+import { Link } from 'react-router';
 import { FileText, Key, ShieldCheck, Users } from 'lucide-react';
 import { UserAccount } from '../../types';
-import { VIEW_PERMS } from '../../constants/views';
+import { ROUTE_META } from '../../constants/routes';
 
 interface HomePageProps {
   currentUser: UserAccount;
   /** 当前登录用户的权限字符列表，快捷入口按此过滤（无权限的不展示） */
   permissions: string[];
-  onSelectView: (viewId: string) => void;
 }
 
 /**
- * 首页占位页：基础脚手架的默认落地页。
+ * 首页占位页：基础脚手架的默认落地页（路由 /home）。
  * 仅展示当前用户信息与系统管理快捷入口；业务首页在新项目中替换本组件即可。
  */
-export const HomePage: React.FC<HomePageProps> = ({ currentUser, permissions, onSelectView }) => {
+export const HomePage: React.FC<HomePageProps> = ({ currentUser, permissions }) => {
   const shortcuts = [
-    { id: 'settings-users', label: '用户管理', desc: '账号创建、启停与角色分配', icon: <Users className="w-5 h-5 text-blue-600" /> },
-    { id: 'settings-roles', label: '角色管理', desc: '角色维护与权限授权', icon: <Key className="w-5 h-5 text-amber-600" /> },
-    { id: 'settings-permissions', label: '权限管理', desc: '目录 / 菜单 / 按钮权限树维护', icon: <ShieldCheck className="w-5 h-5 text-violet-600" /> },
-    { id: 'settings-audit', label: '用户使用日志', desc: '登录与系统管理操作审计', icon: <FileText className="w-5 h-5 text-emerald-600" /> },
+    { path: '/system/users', label: '用户管理', desc: '账号创建、启停与角色分配', icon: <Users className="w-5 h-5 text-blue-600" /> },
+    { path: '/system/roles', label: '角色管理', desc: '角色维护与权限授权', icon: <Key className="w-5 h-5 text-amber-600" /> },
+    { path: '/system/permissions', label: '权限管理', desc: '目录 / 菜单 / 按钮权限树维护', icon: <ShieldCheck className="w-5 h-5 text-violet-600" /> },
+    { path: '/system/audit', label: '用户使用日志', desc: '登录与系统管理操作审计', icon: <FileText className="w-5 h-5 text-emerald-600" /> },
   ].filter(s => {
-    const required = VIEW_PERMS[s.id];
+    const required = ROUTE_META[s.path]?.perm;
     return !required || permissions.includes(required);
   });
 
@@ -42,9 +42,9 @@ export const HomePage: React.FC<HomePageProps> = ({ currentUser, permissions, on
         {shortcuts.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
             {shortcuts.map(s => (
-              <button
-                key={s.id}
-                onClick={() => onSelectView(s.id)}
+              <Link
+                key={s.path}
+                to={s.path}
                 className="flex items-start gap-3 text-left bg-white border border-[#d6e0eb] rounded-lg p-4 hover:border-[#1b65b9] hover:shadow-sm transition-all"
               >
                 <span className="shrink-0 mt-0.5">{s.icon}</span>
@@ -52,7 +52,7 @@ export const HomePage: React.FC<HomePageProps> = ({ currentUser, permissions, on
                   <span className="block text-sm font-semibold text-slate-800">{s.label}</span>
                   <span className="block text-xs text-slate-500 mt-0.5">{s.desc}</span>
                 </span>
-              </button>
+              </Link>
             ))}
           </div>
         ) : (
